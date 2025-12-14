@@ -74,5 +74,5 @@ A real-time digital asset price monitoring system designed to identify cross-exc
 
 - **Frontend**: React 19 + Tailwind CSS + Shadcn UI
 - **Backend**: FastAPI + Python (asyncio)
-- **Data Cache**: In-memory (simulating Redis)
+- **Data Cache**: In-memory 
 - **Database**: MongoDB (available but not used for demo)
