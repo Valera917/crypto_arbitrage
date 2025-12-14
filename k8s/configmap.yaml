@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crypto-arbitrage
+  labels:
+    name: crypto-arbitrage
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crypto-arbitrage-config
+  namespace: crypto-arbitrage
+data:
+  DB_NAME: "crypto_arbitrage"
+  CORS_ORIGINS: "https://crypto-arbitrage.example.com,https://app.crypto-arbitrage.com"
+  LOG_LEVEL: "INFO"
+  PRICE_UPDATE_INTERVAL: "3"
+  MAX_OPPORTUNITIES: "15"
+  MIN_PROFITABLE_SPREAD: "0.1"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: crypto-arbitrage-secrets
+  namespace: crypto-arbitrage
+type: Opaque
+stringData:
+  mongo-url: "mongodb://mongodb-service:27017"
+  secret-key: "your-super-secret-key-change-in-production-k8s"
+  redis-url: "redis://redis-service:6379"

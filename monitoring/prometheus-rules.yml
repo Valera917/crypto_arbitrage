@@ -1,0 +1,99 @@
+groups:
+  - name: crypto_arbitrage_alerts
+    interval: 30s
+    rules:
+      # High API Response Time
+      - alert: HighAPIResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          component: api
+        annotations:
+          summary: "High API response time detected"
+          description: "95th percentile response time is {{ $value }}s for {{ $labels.instance }}"
+
+      # High Error Rate
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          component: api
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} for {{ $labels.instance }}"
+
+      # Low Arbitrage Detection Rate
+      - alert: LowArbitrageDetectionRate
+        expr: rate(arbitrage_opportunities_detected_total[10m]) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+          component: arbitrage
+        annotations:
+          summary: "Low arbitrage opportunity detection rate"
+          description: "Detection rate is {{ $value }} per second"
+
+      # High Memory Usage
+      - alert: HighMemoryUsage
+        expr: (process_resident_memory_bytes / 1024 / 1024 / 1024) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+          component: system
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value }}GB for {{ $labels.instance }}"
+
+      # MongoDB Connection Issues
+      - alert: MongoDBConnectionIssues
+        expr: mongodb_up == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: database
+        annotations:
+          summary: "MongoDB connection failed"
+          description: "Cannot connect to MongoDB for {{ $labels.instance }}"
+
+      # Pod Restart Rate
+      - alert: HighPodRestartRate
+        expr: rate(kube_pod_container_status_restarts_total[15m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          component: kubernetes
+        annotations:
+          summary: "High pod restart rate"
+          description: "Pod {{ $labels.pod }} is restarting frequently"
+
+      # Exchange API Latency
+      - alert: HighExchangeAPILatency
+        expr: exchange_api_latency_seconds > 2
+        for: 5m
+        labels:
+          severity: warning
+          component: exchange
+        annotations:
+          summary: "High latency to exchange API"
+          description: "Latency to {{ $labels.exchange }} is {{ $value }}s"
+
+  - name: crypto_arbitrage_capacity
+    interval: 60s
+    rules:
+      # CPU Usage Recording Rule
+      - record: instance:cpu_usage:rate5m
+        expr: rate(process_cpu_seconds_total[5m])
+
+      # Memory Usage Recording Rule
+      - record: instance:memory_usage_bytes
+        expr: process_resident_memory_bytes
+
+      # Request Rate Recording Rule
+      - record: instance:request_rate:rate5m
+        expr: rate(http_requests_total[5m])
+
+      # Arbitrage Opportunities Recording Rule
+      - record: instance:arbitrage_opportunities:count
+        expr: arbitrage_opportunities_active
